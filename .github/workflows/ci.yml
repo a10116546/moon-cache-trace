@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+      - name: Check format and run tests (js, wasm-gc, native)
+        run: |
+          moon version --all
+          moon fmt --check
+          moon test --target js
+          moon test --target wasm-gc
+          moon test --target native
+      - name: Build and smoke-test CLI
+        run: |
+          moon build --target js
+          node _build/js/debug/build/cmd/main/main.js inspect fixtures/multi.txt --json
+          set +e
+          node _build/js/debug/build/cmd/main/main.js inspect fixtures/conflict.txt --json
+          test $? -eq 1
+          node _build/js/debug/build/cmd/main/main.js inspect fixtures/invalid.txt --json
+          test $? -eq 2

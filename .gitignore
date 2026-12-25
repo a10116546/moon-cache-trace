@@ -1,0 +1,9 @@
+target/
+_build/
+.mooncakes/
+*.exe
+*.obj
+*.pdb
+*.log
+.DS_Store
+Thumbs.db

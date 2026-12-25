@@ -1,0 +1,1 @@
+离线合成输入，未采集真实站点数据。expected.json 是断言摘要，不是命令行实际输出。quoted.txt 含两行同名字段。private.txt 中的标记只用于检查脱敏。

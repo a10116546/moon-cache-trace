@@ -1,0 +1,44 @@
+{
+  "multi": {
+    "exit": 0,
+    "names": [
+      "OriginCache",
+      "CDN"
+    ],
+    "actions": [
+      "hit",
+      "forward"
+    ],
+    "ttl_first": 120,
+    "reason_second": "uri-miss",
+    "stored_second": true
+  },
+  "revalidate": {
+    "exit": 0,
+    "next_status": 304,
+    "status_source": "explicit"
+  },
+  "conflict": {
+    "exit": 1,
+    "diagnostic": "W_HIT_FWD"
+  },
+  "private": {
+    "exit": 0,
+    "forbidden": [
+      "SECRET_001",
+      "SECRET_002",
+      "SECRET_003"
+    ]
+  },
+  "invalid": {
+    "exit": 2,
+    "error": "E_SFV"
+  },
+  "quoted": {
+    "exit": 0,
+    "names": [
+      "Origin",
+      "Edge, CN"
+    ]
+  }
+}

@@ -5,6 +5,10 @@ pub fn analyze(
   values : Array[String],
   response_status~ : Int32? = None,
 ) -> Result[@model.Report, @model.TraceError] {
+  match @input.check_values_size_limit(values) {
+    Err(e) => return Err(e)
+    Ok(_) => ()
+  }
   match @sfv_adapter.parse_field_values(values) {
     Err(e) => Err(e)
     Ok(members) => @rules.evaluate_members(members, response_status)
@@ -37,4 +41,14 @@ pub fn render_text(report : @model.Report) -> String {
 ///|
 pub fn render_error(err : @model.TraceError) -> String {
   @report.error_to_text(err)
+}
+
+///|
+pub fn render_text_zh(report : @model.Report) -> String {
+  @report.to_text_zh(report)
+}
+
+///|
+pub fn render_html(report : @model.Report) -> String {
+  @report.to_html(report)
 }

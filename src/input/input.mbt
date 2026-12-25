@@ -228,3 +228,27 @@ pub fn extract_field_values(
   }
   Ok(values)
 }
+
+///|
+/// Enforce the 64 KiB UTF-8 size budget across an array of field values
+/// (counting UTF-8 bytes of each entry plus 1 byte per line boundary).
+pub fn check_values_size_limit(
+  values : Array[String],
+) -> Result[Unit, @model.TraceError] {
+  let mut total = 0
+  for i = 0; i < values.length(); i = i + 1 {
+    if i > 0 {
+      total = total + 1
+    }
+    total = total + utf8_byte_length(values[i])
+    if total > MAX_INPUT_BYTES {
+      return Err(
+        @model.TraceError::new(
+          E_LIMIT,
+          "Input exceeds maximum size limit of 65536 bytes",
+        ),
+      )
+    }
+  }
+  Ok(())
+}

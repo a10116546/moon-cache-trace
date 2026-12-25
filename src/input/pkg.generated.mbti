@@ -8,6 +8,8 @@ import {
 // Values
 pub const MAX_INPUT_BYTES : Int32 = 65536
 
+pub fn check_values_size_limit(Array[String]) -> Result[Unit, @model.TraceError]
+
 pub fn extract_field_values(String) -> Result[Array[String], @model.TraceError]
 
 // Errors

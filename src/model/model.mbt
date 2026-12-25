@@ -61,6 +61,7 @@ pub(all) enum DiagnosticCode {
   W_HIT_FWD
   W_NEEDS_FWD
   I_UNKNOWN_FWD
+  I_HIT_FALSE_WITH_FWD
 }
 
 ///|
@@ -69,6 +70,7 @@ pub fn DiagnosticCode::as_str(self : DiagnosticCode) -> String {
     W_HIT_FWD => "W_HIT_FWD"
     W_NEEDS_FWD => "W_NEEDS_FWD"
     I_UNKNOWN_FWD => "I_UNKNOWN_FWD"
+    I_HIT_FALSE_WITH_FWD => "I_HIT_FALSE_WITH_FWD"
   }
 }
 

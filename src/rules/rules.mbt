@@ -143,6 +143,17 @@ pub fn evaluate_members(
         " specifies both hit and fwd parameters",
         suggestion: "Emit either hit or fwd on a single Cache-Status member, not both",
       })
+    } else if hit == Some(false) && has_fwd {
+      diagnostics.push({
+        code: I_HIT_FALSE_WITH_FWD,
+        severity: Info,
+        hop_index: m.index,
+        param_name: Some("hit"),
+        message: "Hop " +
+        m.index.to_string() +
+        " specifies hit=?0 alongside fwd",
+        suggestion: "Per RFC 9211 Section 2.1, omit hit when fwd is present",
+      })
     }
     match reason {
       Some(UnknownToken(_)) =>
@@ -205,13 +216,18 @@ pub fn evaluate_members(
     } else {
       Unknown
     }
+    let is_last_hop = m.index == members.length()
     let (next_status, status_source) : (Int32?, @model.StatusSource) = if has_fwd {
       match explicit_fwd_status {
         Some(st) => (Some(st), Explicit)
         None =>
-          match response_status {
-            Some(st) => (Some(st), Inherited)
-            None => (None, Unknown)
+          if is_last_hop {
+            match response_status {
+              Some(st) => (Some(st), Inherited)
+              None => (None, Unknown)
+            }
+          } else {
+            (None, Unknown)
           }
       }
     } else {

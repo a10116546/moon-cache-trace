@@ -12,9 +12,13 @@ pub fn analyze_raw(String, response_status? : Int32?) -> Result[@model.Report, @
 
 pub fn render_error(@model.TraceError) -> String
 
+pub fn render_html(@model.Report) -> String
+
 pub fn render_json(@model.Report) -> String
 
 pub fn render_text(@model.Report) -> String
+
+pub fn render_text_zh(@model.Report) -> String
 
 // Errors
 

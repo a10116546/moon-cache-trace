@@ -92,3 +92,36 @@ test "rules_fwd_status_range_and_overflow" {
     }
   }
 }
+
+///|
+test "rules_conservative_multihop_status_inheritance_and_hit_false_fwd" {
+  // Upstream fwd followed by downstream hit must NOT inherit final HTTP 200
+  let m1 = @sfv_adapter.parse_field_values(["A; fwd=miss, B; hit"]).unwrap()
+  let r1 = @rules.evaluate_members(m1, Some(200)).unwrap()
+  assert_eq(r1.exit_code, 0)
+  assert_eq(r1.hops[0].next_status, None)
+  assert_eq(r1.hops[0].status_source, @model.StatusSource::Unknown)
+  assert_eq(r1.hops[1].action, @model.HopAction::Hit)
+  // Upstream fwd followed by downstream fwd with explicit 304:
+  // upstream stays unknown, downstream keeps explicit 304
+  let m2 = @sfv_adapter.parse_field_values([
+    "A; fwd=miss, B; fwd=stale; fwd-status=304",
+  ]).unwrap()
+  let r2 = @rules.evaluate_members(m2, Some(200)).unwrap()
+  assert_eq(r2.hops[0].next_status, None)
+  assert_eq(r2.hops[0].status_source, @model.StatusSource::Unknown)
+  assert_eq(r2.hops[1].next_status, Some(304))
+  assert_eq(r2.hops[1].status_source, @model.StatusSource::Explicit)
+  // Outermost (last) hop with fwd and no explicit fwd-status inherits external 200
+  let m3 = @sfv_adapter.parse_field_values(["A; hit, B; fwd=miss"]).unwrap()
+  let r3 = @rules.evaluate_members(m3, Some(200)).unwrap()
+  assert_eq(r3.hops[1].next_status, Some(200))
+  assert_eq(r3.hops[1].status_source, @model.StatusSource::Inherited)
+  // hit=?0 alongside fwd=miss keeps Forward action, exit 0, and emits non-blocking info
+  let m4 = @sfv_adapter.parse_field_values(["A; hit=?0; fwd=miss"]).unwrap()
+  let r4 = @rules.evaluate_members(m4, None).unwrap()
+  assert_eq(r4.exit_code, 0)
+  assert_eq(r4.hops[0].action, @model.HopAction::Forward)
+  assert_eq(r4.diagnostics.length(), 1)
+  assert_eq(r4.diagnostics[0].code, @model.DiagnosticCode::I_HIT_FALSE_WITH_FWD)
+}

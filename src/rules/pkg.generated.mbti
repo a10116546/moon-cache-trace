@@ -1,0 +1,18 @@
+// Generated file, DON'T EDIT IT
+package "a10116546/moon-cache-trace/rules"
+
+import {
+  "a10116546/moon-cache-trace/model",
+  "a10116546/moon-cache-trace/sfv_adapter",
+}
+
+// Values
+pub fn evaluate_members(Array[@sfv_adapter.ParsedMember], Int32?) -> Result[@model.Report, @model.TraceError]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

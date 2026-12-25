@@ -1,0 +1,25 @@
+// Generated file, DON'T EDIT IT
+package "a10116546/moon-cache-trace"
+
+import {
+  "a10116546/moon-cache-trace/model",
+}
+
+// Values
+pub fn analyze(Array[String], response_status? : Int32?) -> Result[@model.Report, @model.TraceError]
+
+pub fn analyze_raw(String, response_status? : Int32?) -> Result[@model.Report, @model.TraceError]
+
+pub fn render_error(@model.TraceError) -> String
+
+pub fn render_json(@model.Report) -> String
+
+pub fn render_text(@model.Report) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

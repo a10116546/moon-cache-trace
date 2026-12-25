@@ -1,0 +1,45 @@
+// Generated file, DON'T EDIT IT
+package "a10116546/moon-cache-trace/sfv_adapter"
+
+import {
+  "a10116546/moon-cache-trace/model",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const MAX_HOPS : Int32 = 128
+
+pub fn parse_field_values(Array[String]) -> Result[Array[ParsedMember], @model.TraceError]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ParamValue {
+  Bool(Bool)
+  Int(Int64)
+  Decimal(Double)
+  Str(String)
+  Tok(String)
+  ByteSeq
+  Date(Int64)
+  DisplayStr(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ParsedMember {
+  index : Int32
+  name : String
+  name_kind : @model.CacheNameKind
+  params : Array[ParsedParam]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ParsedParam {
+  key : String
+  value : ParamValue
+}
+
+// Type aliases
+
+// Traits

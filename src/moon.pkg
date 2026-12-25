@@ -1,3 +1,7 @@
 import {
-  "Sam-Hui-dot/moon-sfv" @sfv,
+  "a10116546/moon-cache-trace/input",
+  "a10116546/moon-cache-trace/model",
+  "a10116546/moon-cache-trace/report",
+  "a10116546/moon-cache-trace/rules",
+  "a10116546/moon-cache-trace/sfv_adapter",
 }

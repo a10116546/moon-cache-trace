@@ -8,9 +8,13 @@ import {
 // Values
 pub fn error_to_text(@model.TraceError) -> String
 
+pub fn to_html(@model.Report) -> String
+
 pub fn to_json(@model.Report) -> String
 
 pub fn to_text(@model.Report) -> String
+
+pub fn to_text_zh(@model.Report) -> String
 
 // Errors
 

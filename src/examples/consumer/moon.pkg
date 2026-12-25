@@ -5,3 +5,7 @@ import {
 }
 
 pkgtype(kind: "executable")
+
+options(
+  targets: { "argv_js.mbt": [ "js" ], "argv_other.mbt": [ "not", "js" ] },
+)

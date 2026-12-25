@@ -152,7 +152,13 @@ pub fn to_text(report : @model.Report) -> String {
     buf.write_string("#")
     buf.write_string(h.index.to_string())
     buf.write_string(" ")
-    buf.write_string(h.name)
+    if h.name_kind == String {
+      buf.write_char('"')
+      buf.write_string(h.name)
+      buf.write_char('"')
+    } else {
+      buf.write_string(h.name)
+    }
     buf.write_string(" [")
     buf.write_string(h.action.as_str())
     buf.write_string("]")
@@ -227,6 +233,8 @@ pub fn to_text(report : @model.Report) -> String {
       buf.write_string(d.hop_index.to_string())
       buf.write_string(") ")
       buf.write_string(d.message)
+      buf.write_string("\n  Suggestion: ")
+      buf.write_string(d.suggestion)
       buf.write_char('\n')
     }
   }

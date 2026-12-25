@@ -14,6 +14,8 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> $GITHUB_PATH
+      - name: Refresh Mooncakes registry on fresh runners
+        run: moon update
       - name: Check format and run tests (js, wasm-gc, native)
         run: |
           set -euo pipefail
@@ -67,7 +69,12 @@ jobs:
             rc=0
             "$@" inspect fixtures/private.txt --json >"$out_file" 2>"$err_file" || rc=$?
             [ "$rc" -eq 0 ] || { echo "[$label] private.txt expected exit 0, got $rc"; exit 1; }
-            ! grep -qE 'SECRET_00[123]' "$out_file"
+            [ ! -s "$err_file" ] || { echo "[$label] private.txt expected empty stderr"; exit 1; }
+            grep -q '"has_key":true' "$out_file"
+            if grep -qE 'SECRET_00[123]' "$out_file" "$err_file"; then
+              echo "[$label] private.txt leaked a sensitive test value"
+              exit 1
+            fi
 
             rm -f "$out_file" "$err_file"
             echo "[$label] All CLI checks passed."

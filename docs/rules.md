@@ -18,7 +18,7 @@
 | 成员标识 | Token / String | 缓存节点名称，按从源站到用户端顺序保留，不去重 |
 | `hit` | Boolean | 省略值时默认为 `true`；显式 `hit=?0` 记为 `hit=false` 且不推断转发原因 |
 | `fwd` | Token | 转发原因：`bypass`、`method`、`uri-miss`、`vary-miss`、`miss`、`request`、`stale`、`partial`；其他 Token 保留并发出非阻断提示 `I_UNKNOWN_FWD` |
-| `fwd-status` | Integer | 下一跳响应状态码；仅在 `fwd` 存在时有效。缺失时若外部提供 `--status`，则记为 `status_source = "inherited"`，否则 `status_source = "unknown"` |
+| `fwd-status` | Integer (`100..599`) | 下一跳 HTTP 响应状态码（必须在 `100..599` 合法范围内，校验在整数窄化前完成，非法值返回 `E_TYPE`）；仅在 `fwd` 存在时有效。缺失时若外部提供 `--status`，则记为 `status_source = "inherited"`，否则 `status_source = "unknown"` |
 | `ttl` | Integer | 剩余生存时间（秒），负数（如 `-412`）和 `0` 均按原值保留，不与缺失混淆 |
 | `stored` | Boolean | 转发响应是否被存储，仅在 `fwd` 存在时有效 |
 | `collapsed` | Boolean | 是否发生请求合并，仅在 `fwd` 存在时有效；`collapsed=?0` 显式区分于未提供 |

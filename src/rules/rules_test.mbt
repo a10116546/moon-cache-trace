@@ -55,3 +55,40 @@ test "rules_type_errors_and_redaction" {
     }
   }
 }
+
+///|
+test "rules_fwd_status_range_and_overflow" {
+  // Valid boundary HTTP status codes: 100 and 599
+  let m100 = @sfv_adapter.parse_field_values(["A; fwd=miss; fwd-status=100"]).unwrap()
+  let r100 = @rules.evaluate_members(m100, None).unwrap()
+  assert_eq(r100.exit_code, 0)
+  assert_eq(r100.hops[0].next_status, Some(100))
+  let m599 = @sfv_adapter.parse_field_values(["A; fwd=miss; fwd-status=599"]).unwrap()
+  let r599 = @rules.evaluate_members(m599, None).unwrap()
+  assert_eq(r599.exit_code, 0)
+  assert_eq(r599.hops[0].next_status, Some(599))
+  // Invalid status codes including 32-bit overflow (4294967500 -> 204 if narrowed before check)
+  let invalid_cases = [
+    "A; fwd=miss; fwd-status=-1", "A; fwd=miss; fwd-status=99", "A; fwd=miss; fwd-status=600",
+    "A; fwd=miss; fwd-status=4294967500",
+  ]
+  for c in invalid_cases {
+    let members = @sfv_adapter.parse_field_values([c]).unwrap()
+    match @rules.evaluate_members(members, None) {
+      Err(e) => {
+        assert_eq(e.code, @model.ErrorCode::E_TYPE)
+        assert_eq(e.hop_index, Some(1))
+        assert_eq(e.param_name, Some("fwd-status"))
+      }
+      Ok(_) => fail("expected E_TYPE for out-of-range fwd-status: " + c)
+    }
+  }
+  // External response_status out of range must also return E_TYPE
+  let m_ext = @sfv_adapter.parse_field_values(["A; fwd=miss"]).unwrap()
+  for bad_st in [-1, 99, 600] {
+    match @rules.evaluate_members(m_ext, Some(bad_st)) {
+      Err(e) => assert_eq(e.code, @model.ErrorCode::E_TYPE)
+      Ok(_) => fail("expected E_TYPE for out-of-range external status")
+    }
+  }
+}

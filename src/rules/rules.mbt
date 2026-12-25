@@ -49,6 +49,19 @@ pub fn evaluate_members(
   members : Array[@sfv_adapter.ParsedMember],
   response_status : Int32?,
 ) -> Result[@model.Report, @model.TraceError] {
+  match response_status {
+    Some(st) =>
+      if st < 100 || st > 599 {
+        return Err(
+          @model.TraceError::new(
+            E_TYPE,
+            "Invalid external response status: expected HTTP status integer in 100..599",
+            param_name=Some("status"),
+          ),
+        )
+      }
+    None => ()
+  }
   let hops : Array[@model.Hop] = []
   let diagnostics : Array[@model.Diagnostic] = []
   for m in members {
@@ -75,7 +88,18 @@ pub fn evaluate_members(
           }
         "fwd-status" =>
           match p.value {
-            Int(n) => explicit_fwd_status = Some(n.to_int())
+            Int(n) =>
+              if n >= 100L && n <= 599L {
+                explicit_fwd_status = Some(n.to_int())
+              } else {
+                return Err(
+                  type_error(
+                    m.index,
+                    "fwd-status",
+                    "HTTP status integer in 100..599",
+                  ),
+                )
+              }
             _ => return Err(type_error(m.index, "fwd-status", "Integer"))
           }
         "ttl" =>

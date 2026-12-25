@@ -1,0 +1,12 @@
+import {
+  "a10116546/moon-cache-trace" @mct,
+}
+
+options(
+  link: {
+    "js": {
+      "exports": [ "analyze_json", "analyze_zh", "analyze_html" ],
+      "format": "esm",
+    },
+  },
+)

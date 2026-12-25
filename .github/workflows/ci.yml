@@ -76,6 +76,24 @@ jobs:
               exit 1
             fi
 
+            # 6. --help and --version -> exit 0
+            rc=0
+            "$@" --help >"$out_file" 2>"$err_file" || rc=$?
+            [ "$rc" -eq 0 ] || { echo "[$label] --help expected exit 0, got $rc"; exit 1; }
+            rc=0
+            "$@" --version >"$out_file" 2>"$err_file" || rc=$?
+            [ "$rc" -eq 0 ] || { echo "[$label] --version expected exit 0, got $rc"; exit 1; }
+
+            # 7. Duplicate --status and invalid subcommand -> exit 2
+            rc=0
+            "$@" inspect fixtures/multi.txt --status 200 --status 304 >"$out_file" 2>"$err_file" || rc=$?
+            [ "$rc" -eq 2 ] || { echo "[$label] duplicate --status expected exit 2, got $rc"; exit 1; }
+            [ ! -s "$out_file" ] || { echo "[$label] duplicate --status expected empty stdout"; exit 1; }
+            rc=0
+            "$@" inspekt inspect fixtures/multi.txt >"$out_file" 2>"$err_file" || rc=$?
+            [ "$rc" -eq 2 ] || { echo "[$label] unknown subcommand expected exit 2, got $rc"; exit 1; }
+            [ ! -s "$out_file" ] || { echo "[$label] unknown subcommand expected empty stdout"; exit 1; }
+
             rm -f "$out_file" "$err_file"
             echo "[$label] All CLI checks passed."
           }

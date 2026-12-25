@@ -12,10 +12,11 @@
 
 ## 2. 自动化测试统计口径
 
-- 单元测试函数数：**27 个测试函数**（覆盖 C01–C32 验收矩阵、RFC 9211 第 3 节全部 9 组原始示例、`fwd-status` 100..599 范围与 32 位溢出回归测试）
+- 单元测试函数数：**38 个测试函数**（含 C01–C32 验收矩阵、独立的 9 组 RFC 9211 第 3 节原文示例测试 `src/rfc9211_examples_wbtest.mbt`、多层状态码保守推断测试、`analyze()` 64 KiB 统一边界测试及 `fwd-status` 溢出回归测试）
 - `moon fmt --check`：通过
-- `moon test --target js`：**27 passed, 0 failed**
-- `moon test --target wasm-gc`：**27 passed, 0 failed**
+- `moon test --target js`：**38 passed, 0 failed**
+- `moon test --target wasm-gc`：**38 passed, 0 failed**
+- Linux CI 同步执行 `moon test --target native` 及 JS / Native 双端 CLI 退出码、输出流、脱敏、`--help`/`--version`、重复参数与子命令严格校验。
 
 ## 3. CLI 与下游消费一致性验证（JS 端实测）
 

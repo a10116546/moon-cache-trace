@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MoonCacheTrace Playground — RFC 9211 缓存链路诊断</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok-bg: #064e3b; --ok-fg: #6ee7b7;
+      --fwd-bg: #78350f; --fwd-fg: #fcd34d;
+      --err-bg: #7f1d1d; --err-fg: #fca5a5;
+      --unk-bg: #334155; --unk-fg: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      background: rgba(17, 24, 39, 0.9);
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .pill {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: #172554; color: #93c5fd; border: 1px solid #1e40af;
+    }
+    main {
+      max-width: 1120px; margin: 24px auto; padding: 0 24px 48px;
+      display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px;
+    }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .section-title {
+      font-size: 14px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+      margin: 0 0 12px;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .presets button {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 11px; font-size: 12px; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .presets button:hover { border-color: var(--accent); background: #26354d; }
+    textarea {
+      width: 100%; min-height: 126px; resize: vertical;
+      background: #090e1a; color: #e2e8f0;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; line-height: 1.5;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
+      margin-top: 12px;
+    }
+    .status-group { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .status-group input {
+      width: 96px; padding: 6px 10px; border-radius: 8px;
+      background: #090e1a; color: var(--text); border: 1px solid var(--border);
+      font-family: ui-monospace, monospace;
+    }
+    .btn-primary {
+      background: #0284c7; color: #fff; border: none; border-radius: 8px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:hover { background: #0369a1; }
+    .tabs {
+      display: flex; gap: 8px; border-bottom: 1px solid var(--border);
+      padding-bottom: 10px; margin-bottom: 16px; align-items: center; justify-content: space-between;
+    }
+    .tab-btns { display: flex; gap: 6px; }
+    .tab-btns button {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      border-radius: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer;
+    }
+    .tab-btns button.active {
+      background: var(--card); color: var(--text); border-color: var(--border);
+    }
+    .exit-badge {
+      font-family: ui-monospace, monospace; font-size: 12px;
+      padding: 3px 9px; border-radius: 6px; font-weight: 600;
+    }
+    .exit-0 { background: var(--ok-bg); color: var(--ok-fg); }
+    .exit-1 { background: var(--fwd-bg); color: var(--fwd-fg); }
+    .exit-2 { background: var(--err-bg); color: var(--err-fg); }
+    .hop {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+    }
+    .hop-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .hop-name { font-weight: 700; font-size: 15px; }
+    .badge {
+      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .b-hit { background: var(--ok-bg); color: var(--ok-fg); }
+    .b-forward { background: var(--fwd-bg); color: var(--fwd-fg); }
+    .b-conflict { background: var(--err-bg); color: var(--err-fg); }
+    .b-unknown { background: var(--unk-bg); color: var(--unk-fg); }
+    .kv {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px 12px; font-size: 13px; color: #cbd5e1;
+    }
+    .arrow { text-align: center; color: #64748b; font-size: 18px; margin: 6px 0; }
+    .diag {
+      margin-top: 14px; background: #1c1917; border-left: 4px solid #f59e0b;
+      border-radius: 8px; padding: 12px 14px;
+    }
+    .diag-w { border-left-color: #ef4444; background: #2a1215; }
+    .diag-title { font-weight: 700; font-size: 13px; }
+    .diag-sug { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .error-box {
+      background: #2a1215; border: 1px solid #991b1b; color: #fecaca;
+      border-radius: 10px; padding: 14px 16px; font-family: ui-monospace, monospace; font-size: 13px;
+    }
+    pre {
+      margin: 0; background: #090e1a; border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.55; color: #e2e8f0;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>MoonCacheTrace Playground</h1>
+        <p>RFC 9211 Cache-Status 逐层缓存诊断 · 100% 由 MoonBit 编译的浏览器引擎离线运行</p>
+      </div>
+      <span class="pill">Powered by MoonBit (--target js)</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2 class="section-title">1. 选择典型场景或输入 Cache-Status</h2>
+      <div class="presets">
+        <button data-preset="multi">多层 CDN 链路</button>
+        <button data-preset="revalidate">304 再验证</button>
+        <button data-preset="conflict">同层冲突 (Exit 1)</button>
+        <button data-preset="private">敏感字段脱敏</button>
+        <button data-preset="rfc9">RFC 9211 三层原例</button>
+        <button data-preset="invalid">非法语法 (Exit 2)</button>
+      </div>
+      <textarea id="input" spellcheck="false"></textarea>
+      <div class="controls">
+        <label class="status-group">
+          外部 HTTP 状态码 (可选):
+          <input id="status" type="text" placeholder="如 200" />
+        </label>
+        <button id="exportHtml" class="btn-primary" type="button">导出单文件 HTML 报告</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        <div class="tab-btns">
+          <button class="active" data-tab="visual">可视化链路</button>
+          <button data-tab="zh">中文终端</button>
+          <button data-tab="json">JSON v1</button>
+        </div>
+        <span id="exitBadge" class="exit-badge exit-0">exit 0</span>
+      </div>
+      <div id="viewVisual"></div>
+      <pre id="viewZh" class="hidden"></pre>
+      <pre id="viewJson" class="hidden"></pre>
+    </section>
+  </main>
+
+  <script type="module">
+    import { analyze_json, analyze_zh, analyze_html } from "./moon_cache_trace.js";
+
+    const PRESETS = {
+      multi: {
+        raw: "OriginCache; hit; ttl=120, CDN; fwd=uri-miss; stored",
+        status: "",
+      },
+      revalidate: {
+        raw: "Edge; fwd=stale; fwd-status=304",
+        status: "200",
+      },
+      conflict: {
+        raw: "Edge; hit; fwd=miss",
+        status: "",
+      },
+      private: {
+        raw: 'A; hit; key="SECRET_001"; detail="SECRET_002"; x-v="SECRET_003"',
+        status: "",
+      },
+      rfc9: {
+        raw: [
+          "Cache-Status: ReverseProxyCache; hit",
+          "Cache-Status: ForwardProxyCache; fwd=uri-miss; collapsed; stored",
+          "Cache-Status: BrowserCache; fwd=uri-miss",
+        ].join("\n"),
+        status: "200",
+      },
+      invalid: {
+        raw: 'Edge; detail="broken',
+        status: "",
+      },
+    };
+
+    const ACTION_ZH = {
+      hit: ["缓存命中", "b-hit"],
+      forward: ["已转发请求", "b-forward"],
+      conflict: ["语义冲突", "b-conflict"],
+      unknown: ["行为未知", "b-unknown"],
+    };
+
+    const inputEl = document.getElementById("input");
+    const statusEl = document.getElementById("status");
+    const exitBadge = document.getElementById("exitBadge");
+    const viewVisual = document.getElementById("viewVisual");
+    const viewZh = document.getElementById("viewZh");
+    const viewJson = document.getElementById("viewJson");
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+    }
+
+    function parseStatusInput() {
+      const t = statusEl.value.trim();
+      if (!t) return 0;
+      if (!/^-?\d+$/.test(t)) return -1;
+      return Number(t);
+    }
+
+    function render() {
+      const raw = inputEl.value;
+      const st = parseStatusInput();
+      const parsed = JSON.parse(analyze_json(raw, st));
+      viewZh.textContent = analyze_zh(raw, st);
+
+      if (!parsed.ok) {
+        exitBadge.textContent = `exit 2 · ${parsed.code}`;
+        exitBadge.className = "exit-badge exit-2";
+        viewJson.textContent = JSON.stringify(parsed, null, 2);
+        viewVisual.innerHTML = `<div class="error-box">[${esc(parsed.code)}] ${esc(parsed.message)}</div>`;
+        return;
+      }
+
+      const r = parsed.report;
+      exitBadge.textContent = `exit ${r.exit_code} · ${r.hops.length} hop${r.hops.length > 1 ? "s" : ""}`;
+      exitBadge.className = `exit-badge exit-${r.exit_code}`;
+      viewJson.textContent = JSON.stringify(r, null, 2);
+
+      let html = "";
+      r.hops.forEach((h, idx) => {
+        const [label, cls] = ACTION_ZH[h.action] || [h.action, "b-unknown"];
+        const nameDisp = h.name_kind === "string" ? `"${h.name}"` : h.name;
+        const fields = [];
+        if (h.reason) fields.push(`转发原因: <b>${esc(h.reason)}</b>`);
+        if (h.ttl !== null) fields.push(`TTL: <b>${esc(h.ttl)}s</b>`);
+        if (h.next_status !== null) fields.push(`下一跳状态: <b>${esc(h.next_status)}</b> (${esc(h.status_source)})`);
+        else if (h.reason) fields.push(`下一跳状态: <b>未知</b>`);
+        if (h.stored !== null) fields.push(`stored: <b>${h.stored}</b>`);
+        if (h.collapsed !== null) fields.push(`collapsed: <b>${h.collapsed}</b>`);
+        if (h.has_key) fields.push(`key: <b>&lt;已脱敏&gt;</b>`);
+        if (h.has_detail) fields.push(`detail: <b>&lt;已脱敏&gt;</b>`);
+        if (h.extensions.length) fields.push(`扩展名: <b>${esc(h.extensions.join(", "))}</b>`);
+
+        html += `
+          <div class="hop">
+            <div class="hop-head">
+              <span class="hop-name">#${h.index} ${esc(nameDisp)}</span>
+              <span class="badge ${cls}">${esc(label)}</span>
+            </div>
+            <div class="kv">${fields.map((f) => `<div>${f}</div>`).join("") || "<div>无额外参数</div>"}</div>
+          </div>
+        `;
+        if (idx + 1 < r.hops.length) html += `<div class="arrow">↓</div>`;
+      });
+
+      if (r.diagnostics.length === 0) {
+        html += `<div style="margin-top:14px;font-size:13px;color:#6ee7b7">✅ 诊断通过：无语义冲突。</div>`;
+      } else {
+        r.diagnostics.forEach((d) => {
+          const wCls = d.severity === "warning" ? "diag diag-w" : "diag";
+          html += `
+            <div class="${wCls}">
+              <div class="diag-title">[${esc(d.code)}] (Hop #${d.hop_index}) ${esc(d.message)}</div>
+              <div class="diag-sug">建议：${esc(d.suggestion)}</div>
+            </div>
+          `;
+        });
+      }
+      viewVisual.innerHTML = html;
+    }
+
+    document.querySelectorAll(".presets button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        inputEl.value = p.raw;
+        statusEl.value = p.status;
+        render();
+      });
+    });
+
+    document.querySelectorAll(".tab-btns button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btns button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        viewVisual.classList.toggle("hidden", tab !== "visual");
+        viewZh.classList.toggle("hidden", tab !== "zh");
+        viewJson.classList.toggle("hidden", tab !== "json");
+      });
+    });
+
+    document.getElementById("exportHtml").addEventListener("click", () => {
+      const content = analyze_html(inputEl.value, parseStatusInput());
+      if (!content) {
+        alert("当前输入存在错误，修复后再导出 HTML 报告。");
+        return;
+      }
+      const blob = new Blob([content], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "moon-cache-trace-report.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    inputEl.addEventListener("input", render);
+    statusEl.addEventListener("input", render);
+
+    inputEl.value = PRESETS.multi.raw;
+    render();
+  </script>
+</body>
+</html>

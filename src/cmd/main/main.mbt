@@ -107,40 +107,18 @@ fn parse_args(argv : Array[String]) -> Result[CliConfig, @model.TraceError] {
 
 ///|
 fn read_bounded_file(path : String) -> Result[String, @model.TraceError] {
-  if !@fs.path_exists(path) {
-    return Err(
-      @model.TraceError::new(
-        E_IO,
-        "Input file does not exist or cannot be opened",
-      ),
-    )
-  }
-  let raw_bytes_res : Result[Bytes, @model.TraceError] = Ok(
-    @fs.read_file_to_bytes(path),
-  ) catch {
-    _ => Err(@model.TraceError::new(E_IO, "Failed to read input file"))
-  }
-  match raw_bytes_res {
+  match read_bounded_bytes(path) {
     Err(e) => Err(e)
-    Ok(bytes) => {
-      if bytes.length() > @input.MAX_INPUT_BYTES {
-        return Err(
-          @model.TraceError::new(
-            E_LIMIT,
-            "Input exceeds maximum size limit of 65536 bytes",
-          ),
-        )
-      }
-      let text_res : Result[String, @model.TraceError] = Ok(
-        @fs.read_file_to_string(path),
-      ) catch {
+    Ok(bytes) =>
+      Ok(@utf8.decode(bytes)) catch {
         _ =>
           Err(
-            @model.TraceError::new(E_IO, "Failed to decode input file as UTF-8"),
+            @model.TraceError::new(
+              E_IO,
+              "Failed to decode input file as valid UTF-8",
+            ),
           )
       }
-      text_res
-    }
   }
 }
 

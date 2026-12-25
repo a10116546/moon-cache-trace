@@ -2,6 +2,7 @@ import {
   "a10116546/moon-cache-trace" @mct,
   "a10116546/moon-cache-trace/input",
   "a10116546/moon-cache-trace/model",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/x/fs",
 }
@@ -9,5 +10,12 @@ import {
 pkgtype(kind: "executable")
 
 options(
-  targets: { "stderr_js.mbt": [ "js" ], "stderr_other.mbt": [ "not", "js" ] },
+  "native-stub": [ "stderr_native.c" ],
+  targets: {
+    "stderr_js.mbt": [ "js" ],
+    "stderr_native.mbt": [ "native" ],
+    "stderr_other.mbt": [ "not", "js", "native" ],
+    "io_bounded.mbt": [ "native", "js", "wasm" ],
+    "io_fallback.mbt": [ "wasm-gc" ],
+  },
 )

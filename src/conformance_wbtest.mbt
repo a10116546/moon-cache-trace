@@ -218,35 +218,66 @@ test "C31_determinism_50x_and_truncation_safety" {
 }
 
 ///|
-test "C32_rfc9211_section3_examples" {
-  // RFC 9211 Section 3 official examples
+test "C32_rfc9211_section3_all_nine_examples" {
+  // All 9 RFC 9211 Section 3 examples verified individually:
+  // 1. Minimal hit
   let ex1 = analyze(["ExampleCache; hit"]).unwrap()
   assert_eq(ex1.hops.length(), 1)
   assert_eq(ex1.hops[0].action, @model.HopAction::Hit)
+  assert_eq(ex1.hops[0].ttl, None)
+  // 2. Hit with positive TTL
   let ex2 = analyze(["ExampleCache; hit; ttl=376"]).unwrap()
+  assert_eq(ex2.hops.length(), 1)
+  assert_eq(ex2.hops[0].action, @model.HopAction::Hit)
   assert_eq(ex2.hops[0].ttl, Some(376L))
+  // 3. Stale hit with negative TTL
   let ex3 = analyze(["ExampleCache; hit; ttl=-412"]).unwrap()
+  assert_eq(ex3.hops.length(), 1)
+  assert_eq(ex3.hops[0].action, @model.HopAction::Hit)
   assert_eq(ex3.hops[0].ttl, Some(-412L))
+  // 4. Forwarded on uri-miss and stored
   let ex4 = analyze(["ExampleCache; fwd=uri-miss; stored"]).unwrap()
+  assert_eq(ex4.hops.length(), 1)
+  assert_eq(ex4.hops[0].action, @model.HopAction::Forward)
   assert_eq(ex4.hops[0].reason, Some(@model.ForwardReason::UriMiss))
   assert_eq(ex4.hops[0].stored, Some(true))
+  assert_eq(ex4.hops[0].collapsed, None)
+  // 5. Forwarded with collapsed=?1 and stored
   let ex5 = analyze(["ExampleCache; fwd=uri-miss; collapsed; stored"]).unwrap()
+  assert_eq(ex5.hops.length(), 1)
   assert_eq(ex5.hops[0].collapsed, Some(true))
   assert_eq(ex5.hops[0].stored, Some(true))
-  let ex6 = analyze(["ExampleCache; fwd=stale; fwd-status=304"]).unwrap()
-  assert_eq(ex6.hops[0].reason, Some(@model.ForwardReason::Stale))
-  assert_eq(ex6.hops[0].next_status, Some(304))
-  let ex7 = analyze([
+  // 6. Forwarded with collapsed=?0 (collapse attempted/failed) and stored
+  let ex6 = analyze(["ExampleCache; fwd=uri-miss; collapsed=?0; stored"]).unwrap()
+  assert_eq(ex6.hops.length(), 1)
+  assert_eq(ex6.hops[0].collapsed, Some(false))
+  assert_eq(ex6.hops[0].stored, Some(true))
+  // 7. Revalidation of stale response with 304
+  let ex7 = analyze(["ExampleCache; fwd=stale; fwd-status=304"]).unwrap()
+  assert_eq(ex7.hops.length(), 1)
+  assert_eq(ex7.hops[0].reason, Some(@model.ForwardReason::Stale))
+  assert_eq(ex7.hops[0].next_status, Some(304))
+  assert_eq(ex7.hops[0].status_source, @model.StatusSource::Explicit)
+  // 8. Multi-hop single header (OriginCache hit + CDN forward)
+  let ex8 = analyze([
     "OriginCache; hit, \"CDN Company Here\"; fwd=uri-miss; collapsed; stored",
   ]).unwrap()
-  assert_eq(ex7.hops.length(), 2)
-  assert_eq(ex7.hops[0].name, "OriginCache")
-  assert_eq(ex7.hops[1].name, "CDN Company Here")
-  assert_eq(ex7.hops[1].name_kind, @model.CacheNameKind::String)
-  let ex8 = analyze([
-    "\"ReverseProxyCache\"; hit, ForwardProxyCache; fwd=uri-miss; collapsed; stored",
-  ]).unwrap()
   assert_eq(ex8.hops.length(), 2)
-  assert_eq(ex8.hops[0].name, "ReverseProxyCache")
-  assert_eq(ex8.hops[1].name, "ForwardProxyCache")
+  assert_eq(ex8.hops[0].name, "OriginCache")
+  assert_eq(ex8.hops[0].action, @model.HopAction::Hit)
+  assert_eq(ex8.hops[1].name, "CDN Company Here")
+  assert_eq(ex8.hops[1].name_kind, @model.CacheNameKind::String)
+  assert_eq(ex8.hops[1].action, @model.HopAction::Forward)
+  // 9. Three-hop repeated Cache-Status header lines
+  let ex9 = analyze_raw(
+    "Cache-Status: OriginCache; hit\nCache-Status: \"CDN Company Here\"; fwd=uri-miss; collapsed; stored\nCache-Status: \"ReverseProxyCache\"; fwd=uri-miss; collapsed; stored\n",
+  ).unwrap()
+  assert_eq(ex9.hops.length(), 3)
+  assert_eq(ex9.hops[0].name, "OriginCache")
+  assert_eq(ex9.hops[1].name, "CDN Company Here")
+  assert_eq(ex9.hops[2].name, "ReverseProxyCache")
+  assert_eq(ex9.hops[2].name_kind, @model.CacheNameKind::String)
+  assert_eq(ex9.hops[2].reason, Some(@model.ForwardReason::UriMiss))
+  assert_eq(ex9.hops[2].collapsed, Some(true))
+  assert_eq(ex9.hops[2].stored, Some(true))
 }

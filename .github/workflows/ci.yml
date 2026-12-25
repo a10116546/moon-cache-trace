@@ -16,17 +16,62 @@ jobs:
           echo "$HOME/.moon/bin" >> $GITHUB_PATH
       - name: Check format and run tests (js, wasm-gc, native)
         run: |
+          set -euo pipefail
           moon version --all
           moon fmt --check
           moon test --target js
           moon test --target wasm-gc
           moon test --target native
-      - name: Build and smoke-test CLI
+      - name: Build and verify CLI exit codes and streams (js and native)
         run: |
+          set -euo pipefail
           moon build --target js
-          node _build/js/debug/build/cmd/main/main.js inspect fixtures/multi.txt --json
-          set +e
-          node _build/js/debug/build/cmd/main/main.js inspect fixtures/conflict.txt --json
-          test $? -eq 1
-          node _build/js/debug/build/cmd/main/main.js inspect fixtures/invalid.txt --json
-          test $? -eq 2
+          moon build --target native
+
+          verify_cli() {
+            local label="$1"
+            shift
+            local out_file err_file rc
+            out_file=$(mktemp)
+            err_file=$(mktemp)
+
+            # 1. Valid multi.txt -> exit 0, stdout non-empty JSON, stderr empty
+            rc=0
+            "$@" inspect fixtures/multi.txt --json >"$out_file" 2>"$err_file" || rc=$?
+            [ "$rc" -eq 0 ] || { echo "[$label] multi.txt expected exit 0, got $rc"; exit 1; }
+            [ ! -s "$err_file" ] || { echo "[$label] multi.txt expected empty stderr"; exit 1; }
+            grep -q '"schema_version":1' "$out_file"
+
+            # 2. Conflict -> exit 1, stdout has W_HIT_FWD, stderr empty
+            rc=0
+            "$@" inspect fixtures/conflict.txt --json >"$out_file" 2>"$err_file" || rc=$?
+            [ "$rc" -eq 1 ] || { echo "[$label] conflict.txt expected exit 1, got $rc"; exit 1; }
+            [ ! -s "$err_file" ] || { echo "[$label] conflict.txt expected empty stderr"; exit 1; }
+            grep -q '"W_HIT_FWD"' "$out_file"
+
+            # 3. Invalid SFV -> exit 2, stdout empty, stderr has E_SFV
+            rc=0
+            "$@" inspect fixtures/invalid.txt --json >"$out_file" 2>"$err_file" || rc=$?
+            [ "$rc" -eq 2 ] || { echo "[$label] invalid.txt expected exit 2, got $rc"; exit 1; }
+            [ ! -s "$out_file" ] || { echo "[$label] invalid.txt expected empty stdout"; exit 1; }
+            grep -q '\[E_SFV\]' "$err_file"
+
+            # 4. Missing file -> exit 2, stdout empty, stderr has E_IO
+            rc=0
+            "$@" inspect fixtures/nonexistent.txt --json >"$out_file" 2>"$err_file" || rc=$?
+            [ "$rc" -eq 2 ] || { echo "[$label] nonexistent expected exit 2, got $rc"; exit 1; }
+            [ ! -s "$out_file" ] || { echo "[$label] nonexistent expected empty stdout"; exit 1; }
+            grep -q '\[E_IO\]' "$err_file"
+
+            # 5. Secret redaction -> exit 0, no SECRET_001/002/003
+            rc=0
+            "$@" inspect fixtures/private.txt --json >"$out_file" 2>"$err_file" || rc=$?
+            [ "$rc" -eq 0 ] || { echo "[$label] private.txt expected exit 0, got $rc"; exit 1; }
+            ! grep -qE 'SECRET_00[123]' "$out_file"
+
+            rm -f "$out_file" "$err_file"
+            echo "[$label] All CLI checks passed."
+          }
+
+          verify_cli "js" node _build/js/debug/build/cmd/main/main.js
+          verify_cli "native" _build/native/debug/build/cmd/main/main.exe

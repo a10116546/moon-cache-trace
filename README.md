@@ -10,6 +10,8 @@
 
 环境要求：MoonBit (`moonc v1.0.0-rc3` / `moon 0.1.20261218`)、Node.js（用于 `--target js` 运行 CLI；如已安装 C 编译器亦可使用 `--target native`）。
 
+> **后端支持说明**：核心库（`analyze` / `analyze_raw` / `render_*`）已在 `js` 与 `wasm-gc` 上实测通过；命令行工具（要求严格的 `stdout`/`stderr` 分离与单次有界读取）正式支持 **`js`（Node.js）** 与 **`native`** 后端（`moonrun` 的 `wasm-gc` 运行时不提供独立 `stderr` 通道，不作为 CLI 发布目标）。
+
 ```powershell
 # 运行全量单元测试（JS 与 Wasm-GC 双端）
 moon test --target js

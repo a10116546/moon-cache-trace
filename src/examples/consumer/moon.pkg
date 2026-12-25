@@ -1,0 +1,7 @@
+import {
+  "a10116546/moon-cache-trace" @mct,
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+
+pkgtype(kind: "executable")

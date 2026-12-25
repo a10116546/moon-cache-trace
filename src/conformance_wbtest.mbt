@@ -218,7 +218,7 @@ test "C31_determinism_50x_and_truncation_safety" {
 }
 
 ///|
-test "C32_rfc9211_section3_all_nine_examples" {
+test "C32_extended_multihop_variants" {
   // All 9 RFC 9211 Section 3 examples verified individually:
   // 1. Minimal hit
   let ex1 = analyze(["ExampleCache; hit"]).unwrap()

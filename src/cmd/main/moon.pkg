@@ -1,0 +1,16 @@
+import {
+  "a10116546/moon-cache-trace" @mct,
+  "a10116546/moon-cache-trace/input",
+  "a10116546/moon-cache-trace/model",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+
+pkgtype(kind: "executable")
+
+options(
+  targets: {
+    "stderr_js.mbt": [ "js" ],
+    "stderr_other.mbt": [ "not", "js" ],
+  },
+)

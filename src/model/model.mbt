@@ -26,7 +26,7 @@ pub fn ErrorCode::as_str(self : ErrorCode) -> String {
 pub(all) struct TraceError {
   code : ErrorCode
   message : String
-  hop_index : Int?
+  hop_index : Int32?
   param_name : String?
 }
 
@@ -34,10 +34,10 @@ pub(all) struct TraceError {
 pub fn TraceError::new(
   code : ErrorCode,
   message : String,
-  hop_index? : Int? = None,
-  param_name? : String? = None,
+  hop_index~ : Int32? = None,
+  param_name~ : String? = None,
 ) -> TraceError {
-  { code, message, hop_index, param_name }
+  { code, message, hop_index, param_name, }
 }
 
 ///|
@@ -77,7 +77,7 @@ pub fn DiagnosticCode::as_str(self : DiagnosticCode) -> String {
 pub(all) struct Diagnostic {
   code : DiagnosticCode
   severity : DiagnosticSeverity
-  hop_index : Int
+  hop_index : Int32
   param_name : String?
   message : String
   suggestion : String
@@ -174,13 +174,13 @@ pub fn ForwardReason::is_standard(self : ForwardReason) -> Bool {
 ///|
 #derive(Eq, Debug)
 pub(all) struct Hop {
-  index : Int
+  index : Int32
   name : String
   name_kind : CacheNameKind
   action : HopAction
   hit : Bool?
   reason : ForwardReason?
-  next_status : Int?
+  next_status : Int32?
   status_source : StatusSource
   ttl : Int64?
   stored : Bool?
@@ -193,14 +193,14 @@ pub(all) struct Hop {
 ///|
 #derive(Eq, Debug)
 pub(all) struct Report {
-  schema_version : Int
+  schema_version : Int32
   hops : Array[Hop]
   diagnostics : Array[Diagnostic]
-  exit_code : Int
+  exit_code : Int32
 }
 
 ///|
-pub fn compute_exit_code(diagnostics : Array[Diagnostic]) -> Int {
+pub fn compute_exit_code(diagnostics : Array[Diagnostic]) -> Int32 {
   for d in diagnostics {
     if d.severity == Warning {
       return 1

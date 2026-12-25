@@ -3,7 +3,7 @@
 /// and return a structured Report or TraceError.
 pub fn analyze(
   values : Array[String],
-  response_status? : Int? = None,
+  response_status~ : Int32? = None,
 ) -> Result[@model.Report, @model.TraceError] {
   match @sfv_adapter.parse_field_values(values) {
     Err(e) => Err(e)
@@ -16,7 +16,7 @@ pub fn analyze(
 /// header lines, bounded to 64 KiB) and analyze the resulting cache hops.
 pub fn analyze_raw(
   raw : String,
-  response_status? : Int? = None,
+  response_status~ : Int32? = None,
 ) -> Result[@model.Report, @model.TraceError] {
   match @input.extract_field_values(raw) {
     Err(e) => Err(e)

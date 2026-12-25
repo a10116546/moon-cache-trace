@@ -25,7 +25,7 @@ fn push_unique(arr : Array[String], item : String) -> Unit {
 
 ///|
 fn type_error(
-  hop_index : Int,
+  hop_index : Int32,
   param_name : String,
   expected : String,
 ) -> @model.TraceError {
@@ -47,14 +47,14 @@ fn type_error(
 /// structured hops plus diagnostics.
 pub fn evaluate_members(
   members : Array[@sfv_adapter.ParsedMember],
-  response_status : Int?,
+  response_status : Int32?,
 ) -> Result[@model.Report, @model.TraceError] {
   let hops : Array[@model.Hop] = []
   let diagnostics : Array[@model.Diagnostic] = []
   for m in members {
     let mut hit : Bool? = None
     let mut reason : @model.ForwardReason? = None
-    let mut explicit_fwd_status : Int? = None
+    let mut explicit_fwd_status : Int32? = None
     let mut ttl : Int64? = None
     let mut stored : Bool? = None
     let mut collapsed : Bool? = None
@@ -181,7 +181,7 @@ pub fn evaluate_members(
     } else {
       Unknown
     }
-    let (next_status, status_source) : (Int?, @model.StatusSource) = if has_fwd {
+    let (next_status, status_source) : (Int32?, @model.StatusSource) = if has_fwd {
       match explicit_fwd_status {
         Some(st) => (Some(st), Explicit)
         None =>
@@ -211,5 +211,5 @@ pub fn evaluate_members(
     })
   }
   let exit_code = @model.compute_exit_code(diagnostics)
-  Ok({ schema_version: 1, hops, diagnostics, exit_code })
+  Ok({ schema_version: 1, hops, diagnostics, exit_code, })
 }

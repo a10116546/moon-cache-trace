@@ -1,5 +1,5 @@
 ///|
-pub const MAX_HOPS : Int = 128
+pub const MAX_HOPS : Int32 = 128
 
 ///|
 #derive(Eq, Debug)
@@ -24,7 +24,7 @@ pub(all) struct ParsedParam {
 ///|
 #derive(Eq, Debug)
 pub(all) struct ParsedMember {
-  index : Int
+  index : Int32
   name : String
   name_kind : @model.CacheNameKind
   params : Array[ParsedParam]
@@ -48,10 +48,7 @@ fn convert_bare_item(v : @sfv.BareItem) -> ParamValue {
 fn map_parse_error(err : @sfv.ParseError) -> @model.TraceError {
   match err {
     EmptyInput =>
-      @model.TraceError::new(
-        E_NO_VALUE,
-        "Cache-Status field value is empty",
-      )
+      @model.TraceError::new(E_NO_VALUE, "Cache-Status field value is empty")
     UnterminatedString(_) =>
       @model.TraceError::new(
         E_SFV,
@@ -164,12 +161,9 @@ pub fn parse_field_values(
               }
               let params : Array[ParsedParam] = []
               for p in item.parameters {
-                params.push({
-                  key: p.key,
-                  value: convert_bare_item(p.value),
-                })
+                params.push({ key: p.key, value: convert_bare_item(p.value), })
               }
-              result.push({ index: hop_index, name, name_kind: kind, params })
+              result.push({ index: hop_index, name, name_kind: kind, params, })
             }
           }
         }

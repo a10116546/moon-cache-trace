@@ -1,5 +1,5 @@
 ///|
-pub const MAX_INPUT_BYTES : Int = 65536
+pub const MAX_INPUT_BYTES : Int32 = 65536
 
 ///|
 fn is_ascii_ws(c : Char) -> Bool {
@@ -30,7 +30,7 @@ fn to_lower_ascii(s : String) -> String {
   for c in s {
     let code = c.to_int()
     if code >= 65 && code <= 90 {
-      buf.write_char(Int::unsafe_to_char(code + 32))
+      buf.write_char(Int32::unsafe_to_char(code + 32))
     } else {
       buf.write_char(c)
     }
@@ -39,7 +39,7 @@ fn to_lower_ascii(s : String) -> String {
 }
 
 ///|
-fn utf8_byte_length(s : String) -> Int {
+fn utf8_byte_length(s : String) -> Int32 {
   let mut total = 0
   for c in s {
     let cp = c.to_int()
@@ -131,14 +131,12 @@ fn classify_line(line : String) -> LineKind {
         val_buf.write_char(chars[i])
       }
       CacheStatusHeader(trim_ascii(val_buf.to_string()))
-    } else {
       // A line like `Foo: bar` where Foo is a header token followed by colon+space
       // Note: SFV Byte Sequences start with `:` (colon_idx == 0), so colon_idx > 0 won't misclassify `:base64:`.
-      if colon_idx + 1 < chars.length() && chars[colon_idx + 1] == ' ' {
-        OtherHeader
-      } else {
-        RawValue(line)
-      }
+    } else if colon_idx + 1 < chars.length() && chars[colon_idx + 1] == ' ' {
+      OtherHeader
+    } else {
+      RawValue(line)
     }
   } else {
     RawValue(line)

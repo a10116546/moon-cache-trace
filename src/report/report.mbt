@@ -36,7 +36,7 @@ fn write_opt_bool(buf : StringBuilder, v : Bool?) -> Unit {
 }
 
 ///|
-fn write_opt_int(buf : StringBuilder, v : Int?) -> Unit {
+fn write_opt_int(buf : StringBuilder, v : Int32?) -> Unit {
   match v {
     Some(n) => buf.write_string(n.to_string())
     None => buf.write_string("null")

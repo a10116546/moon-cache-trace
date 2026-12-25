@@ -1,8 +1,7 @@
 ///|
 test "adapter_quoted_comma_and_repeated_lines" {
   let res = @sfv_adapter.parse_field_values([
-    "Origin; hit",
-    "\"Edge, CN\"; fwd=miss",
+    "Origin; hit", "\"Edge, CN\"; fwd=miss",
   ])
   match res {
     Ok(members) => {

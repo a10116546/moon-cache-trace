@@ -9,8 +9,5 @@ import {
 pkgtype(kind: "executable")
 
 options(
-  targets: {
-    "stderr_js.mbt": [ "js" ],
-    "stderr_other.mbt": [ "not", "js" ],
-  },
+  targets: { "stderr_js.mbt": [ "js" ], "stderr_other.mbt": [ "not", "js" ] },
 )

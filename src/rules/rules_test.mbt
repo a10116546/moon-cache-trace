@@ -40,14 +40,8 @@ test "rules_conflicts_and_needs_fwd" {
 ///|
 test "rules_type_errors_and_redaction" {
   let cases = [
-    "A; ttl=\"10\"",
-    "A; hit=1",
-    "A; fwd=\"miss\"",
-    "A; key=token",
-    "A; detail=1",
-    "A; fwd=miss; stored=1",
-    "A; fwd=miss; collapsed=\"no\"",
-    "A; fwd=miss; fwd-status=\"304\"",
+    "A; ttl=\"10\"", "A; hit=1", "A; fwd=\"miss\"", "A; key=token", "A; detail=1",
+    "A; fwd=miss; stored=1", "A; fwd=miss; collapsed=\"no\"", "A; fwd=miss; fwd-status=\"304\"",
   ]
   for c in cases {
     let members = @sfv_adapter.parse_field_values([c]).unwrap()

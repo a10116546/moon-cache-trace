@@ -1,7 +1,7 @@
 ///|
 priv struct CliConfig {
   file_path : String
-  response_status : Int?
+  response_status : Int32?
   as_json : Bool
 }
 
@@ -12,7 +12,7 @@ fn fail_cli(err : @model.TraceError) -> Unit {
 }
 
 ///|
-fn parse_http_status(s : String) -> Int? {
+fn parse_http_status(s : String) -> Int32? {
   if s.length() == 0 || s.length() > 3 {
     return None
   }
@@ -50,7 +50,7 @@ fn parse_args(argv : Array[String]) -> Result[CliConfig, @model.TraceError] {
     )
   }
   let mut file_path : String? = None
-  let mut response_status : Int? = None
+  let mut response_status : Int32? = None
   let mut as_json = false
   let mut i = start
   while i < argv.length() {
@@ -79,9 +79,7 @@ fn parse_args(argv : Array[String]) -> Result[CliConfig, @model.TraceError] {
           )
       }
     } else if arg.has_prefix("-") {
-      return Err(
-        @model.TraceError::new(E_IO, "Unknown CLI option provided"),
-      )
+      return Err(@model.TraceError::new(E_IO, "Unknown CLI option provided"))
     } else {
       match file_path {
         None => {
@@ -96,7 +94,7 @@ fn parse_args(argv : Array[String]) -> Result[CliConfig, @model.TraceError] {
     }
   }
   match file_path {
-    Some(p) => Ok({ file_path: p, response_status, as_json })
+    Some(p) => Ok({ file_path: p, response_status, as_json, })
     None =>
       Err(
         @model.TraceError::new(
@@ -111,16 +109,16 @@ fn parse_args(argv : Array[String]) -> Result[CliConfig, @model.TraceError] {
 fn read_bounded_file(path : String) -> Result[String, @model.TraceError] {
   if !@fs.path_exists(path) {
     return Err(
-      @model.TraceError::new(E_IO, "Input file does not exist or cannot be opened"),
+      @model.TraceError::new(
+        E_IO,
+        "Input file does not exist or cannot be opened",
+      ),
     )
   }
   let raw_bytes_res : Result[Bytes, @model.TraceError] = Ok(
     @fs.read_file_to_bytes(path),
   ) catch {
-    _ =>
-      Err(
-        @model.TraceError::new(E_IO, "Failed to read input file"),
-      )
+    _ => Err(@model.TraceError::new(E_IO, "Failed to read input file"))
   }
   match raw_bytes_res {
     Err(e) => Err(e)

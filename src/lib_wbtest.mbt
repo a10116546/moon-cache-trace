@@ -1,8 +1,6 @@
 ///|
 test "api_analyze_multi_and_revalidate" {
-  let multi = analyze([
-    "OriginCache; hit; ttl=120, CDN; fwd=uri-miss; stored",
-  ])
+  let multi = analyze(["OriginCache; hit; ttl=120, CDN; fwd=uri-miss; stored"])
   match multi {
     Ok(r) => {
       assert_eq(r.exit_code, 0)

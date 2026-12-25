@@ -15,9 +15,7 @@ test "input_empty_and_mixed_errors" {
     Err(e) => assert_eq(e.code, @model.ErrorCode::E_NO_VALUE)
     Ok(_) => fail("expected E_NO_VALUE")
   }
-  let mixed = @input.extract_field_values(
-    "Cache-Status: A; hit\nB; fwd=miss\n",
-  )
+  let mixed = @input.extract_field_values("Cache-Status: A; hit\nB; fwd=miss\n")
   match mixed {
     Err(e) => assert_eq(e.code, @model.ErrorCode::E_SFV)
     Ok(_) => fail("expected E_SFV for mixed mode")

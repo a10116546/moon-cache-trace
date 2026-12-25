@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum ErrorCode {
   E_IO
   E_NO_VALUE
@@ -6,7 +7,7 @@ pub(all) enum ErrorCode {
   E_SFV
   E_MEMBER
   E_TYPE
-} derive(Eq, Show)
+}
 
 ///|
 pub fn ErrorCode::as_str(self : ErrorCode) -> String {
@@ -21,12 +22,13 @@ pub fn ErrorCode::as_str(self : ErrorCode) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TraceError {
   code : ErrorCode
   message : String
   hop_index : Int?
   param_name : String?
-} derive(Eq, Show)
+}
 
 ///|
 pub fn TraceError::new(
@@ -39,10 +41,11 @@ pub fn TraceError::new(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum DiagnosticSeverity {
   Warning
   Info
-} derive(Eq, Show)
+}
 
 ///|
 pub fn DiagnosticSeverity::as_str(self : DiagnosticSeverity) -> String {
@@ -53,11 +56,12 @@ pub fn DiagnosticSeverity::as_str(self : DiagnosticSeverity) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum DiagnosticCode {
   W_HIT_FWD
   W_NEEDS_FWD
   I_UNKNOWN_FWD
-} derive(Eq, Show)
+}
 
 ///|
 pub fn DiagnosticCode::as_str(self : DiagnosticCode) -> String {
@@ -69,6 +73,7 @@ pub fn DiagnosticCode::as_str(self : DiagnosticCode) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Diagnostic {
   code : DiagnosticCode
   severity : DiagnosticSeverity
@@ -76,13 +81,14 @@ pub(all) struct Diagnostic {
   param_name : String?
   message : String
   suggestion : String
-} derive(Eq, Show)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CacheNameKind {
   Token
   String
-} derive(Eq, Show)
+}
 
 ///|
 pub fn CacheNameKind::as_str(self : CacheNameKind) -> String {
@@ -93,12 +99,13 @@ pub fn CacheNameKind::as_str(self : CacheNameKind) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum HopAction {
   Hit
   Forward
   Conflict
   Unknown
-} derive(Eq, Show)
+}
 
 ///|
 pub fn HopAction::as_str(self : HopAction) -> String {
@@ -111,11 +118,12 @@ pub fn HopAction::as_str(self : HopAction) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum StatusSource {
   Explicit
   Inherited
   Unknown
-} derive(Eq, Show)
+}
 
 ///|
 pub fn StatusSource::as_str(self : StatusSource) -> String {
@@ -127,6 +135,7 @@ pub fn StatusSource::as_str(self : StatusSource) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ForwardReason {
   Bypass
   Method
@@ -137,7 +146,7 @@ pub(all) enum ForwardReason {
   Stale
   Partial
   UnknownToken(String)
-} derive(Eq, Show)
+}
 
 ///|
 pub fn ForwardReason::as_str(self : ForwardReason) -> String {
@@ -163,6 +172,7 @@ pub fn ForwardReason::is_standard(self : ForwardReason) -> Bool {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Hop {
   index : Int
   name : String
@@ -178,15 +188,16 @@ pub(all) struct Hop {
   has_key : Bool
   has_detail : Bool
   extensions : Array[String]
-} derive(Eq, Show)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Report {
   schema_version : Int
   hops : Array[Hop]
   diagnostics : Array[Diagnostic]
   exit_code : Int
-} derive(Eq, Show)
+}
 
 ///|
 pub fn compute_exit_code(diagnostics : Array[Diagnostic]) -> Int {

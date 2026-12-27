@@ -21,6 +21,9 @@ jobs:
           set -euo pipefail
           moon version --all
           moon fmt --check
+          moon check --target js
+          moon check --target wasm-gc
+          moon check --target native
           moon test --target js
           moon test --target wasm-gc
           moon test --target native

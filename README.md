@@ -8,15 +8,24 @@
 
 ---
 
-## 快速开始
+[在线演示](https://a10116546.github.io/moon-cache-trace/) · [Mooncakes 包文档](https://mooncakes.io/docs/a10116546/moon-cache-trace) · [作为库使用](#作为-moonbit-库使用)
+
+在演示页选择多层缓存示例，查看每一层的命中和转发原因。再切换到同层冲突示例，查看 `W_HIT_FWD` 诊断及修复建议。
+
+## 从源码运行 CLI
 
 环境要求：MoonBit（`moonc v1.0.0-rc3` / `moon 0.1.20261218`）、Node.js（用于 `--target js` 运行 CLI；具备 C 编译器时可使用 `--target native`）。
 
 ```powershell
-# 首次拉取依赖索引并运行全量测试（JS / Wasm-GC / Native）
+git clone https://github.com/a10116546/moon-cache-trace.git
+cd moon-cache-trace
+
+# 更新索引，运行 JS 和 Wasm-GC 测试
 moon update
 moon test --target js
 moon test --target wasm-gc
+
+# 已配置 C 编译器的环境可额外运行 moon test --target native
 
 # 构建并运行 CLI
 moon build --target js
@@ -97,7 +106,14 @@ moon-cache-trace --version
 
 ## 作为 MoonBit 库使用
 
-在下游包的 `moon.pkg` 中声明别名导入（未发布到 Mooncakes 前可通过本地 `moon.work` 引用）：
+在已有 MoonBit 模块的根目录安装依赖。
+
+```sh
+moon update
+moon add a10116546/moon-cache-trace
+```
+
+在可执行包的 `moon.pkg` 中加入以下导入。已有 `import` 块时只需添加其中的一行。
 
 ```moonbit
 import {
@@ -105,10 +121,14 @@ import {
 }
 ```
 
+将以下内容放入该包的 `main.mbt`，在该包目录运行 `moon run . --target js`。输出为两层缓存的 JSON 报告，第一层命中，第二层因 `uri-miss` 转发。
+
 ```moonbit
-match @mct.analyze(["OriginCache; hit; ttl=120, CDN; fwd=uri-miss; stored"], response_status=Some(200)) {
-  Ok(report) => println(@mct.render_json(report))
-  Err(err) => println(@mct.render_error(err))
+fn main {
+  match @mct.analyze(["OriginCache; hit; ttl=120, CDN; fwd=uri-miss; stored"], response_status=Some(200)) {
+    Ok(report) => println(@mct.render_json(report))
+    Err(err) => println(@mct.render_error(err))
+  }
 }
 ```
 
